@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>Tools Security</title>
+<meta name="claude:search" content="แดชบอร์ดติดตามการแจ้งเตือนความปลอดภัยของเว็บไซต์ ตั้งรอบการตรวจเป็นนาที ชั่วโมง หรือวัน และจัดระดับความรุนแรง คล้ายแดชบอร์ด security monitoring หรือ vulnerability scanner แบบเบา">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2563eb">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f4f6f9;--card:#fff;--tx:#141a22;--mut:#64707f;--bd:#e2e6ec;--ac:#2563eb;--acx:#fff;--cr:#dc2626;--hi:#ea580c;--me:#b7791f;--lo:#16a34a;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1318;--card:#171d25;--tx:#e8ecf1;--mut:#92a0b1;--bd:#28313c;--ac:#5b8def;--acx:#0b1220;--cr:#f87171;--hi:#fb923c;--me:#eab308;--lo:#4ade80;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1318;--card:#171d25;--tx:#e8ecf1;--mut:#92a0b1;--bd:#28313c;--ac:#5b8def;--acx:#0b1220;--cr:#f87171;--hi:#fb923c;--me:#eab308;--lo:#4ade80;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 "Noto Sans Thai",system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:4px 0 2px}h2{font-size:16px;margin:0 0 10px}
+.sub{color:var(--mut);margin:0 0 16px;font-size:13px}
+.grid{display:grid;gap:14px;grid-template-columns:1fr}
+@media(min-width:820px){.grid{grid-template-columns:1fr 1.4fr}}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px}
+label{display:block;font-size:12px;color:var(--mut);margin:8px 0 3px}
+input,select,textarea,button{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:7px 10px;max-width:100%}
+input,select,textarea{width:100%}
+textarea{resize:vertical;min-height:60px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row>*{flex:1 1 auto;width:auto}
+button{cursor:pointer;width:auto}
+button.p{background:var(--ac);color:var(--acx);border-color:var(--ac);font-weight:600}
+button:disabled{opacity:.5;cursor:default}
+.chip{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--bd);border-radius:99px;padding:2px 4px 2px 10px;font-size:13px;margin:3px 4px 0 0}
+.chip button{border:0;background:none;padding:0 6px;color:var(--mut)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.st{border:1px solid var(--bd);border-radius:10px;padding:8px;text-align:center;background:var(--card)}
+.st b{display:block;font-size:22px}.st span{font-size:12px;color:var(--mut)}
+.badge{font-size:11px;font-weight:700;padding:1px 8px;border-radius:99px;border:1px solid currentColor;white-space:nowrap}
+.critical{color:var(--cr)}.high{color:var(--hi)}.medium{color:var(--me)}.low{color:var(--lo)}
+.al{border-top:1px solid var(--bd);padding:10px 0}
+.al:first-child{border-top:0}
+.al .t{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.al .t strong{flex:1 1 160px}
+.meta{font-size:12px;color:var(--mut)}
+#toast{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:420px;margin:auto;background:var(--tx);color:var(--bg);padding:10px 14px;border-radius:10px;display:none;z-index:5}
+.note{font-size:12px;color:var(--mut);margin-top:10px}
+.empty{color:var(--mut);padding:18px 0;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🛡️ Tools Security</h1>
+  <p class="sub">ติดตามแจ้งเตือนความปลอดภัยของเว็บ · จัดระดับความรุนแรง · ตั้งรอบตรวจและการแจ้งเตือน</p>
+
+  <div class="grid">
+    <div>
+      <div class="card">
+        <h2>เว็บไซต์ที่ติดตาม</h2>
+        <div class="row"><input id="siteIn" placeholder="example.com"><button id="addSite" class="p">เพิ่ม</button></div>
+        <div id="sites"></div>
+
+        <h2 style="margin-top:16px">ตั้งค่าการแจ้งเตือน</h2>
+        <label>ตรวจทุกๆ</label>
+        <div class="row">
+          <input id="iv" type="number" min="1" value="30" style="max-width:100px">
+          <select id="iu"><option value="m">นาที</option><option value="h">ชั่วโมง</option><option value="d">วัน</option></select>
+        </div>
+        <label>แจ้งเตือนเมื่อความรุนแรงตั้งแต่ระดับ</label>
+        <select id="minSev">
+          <option value="low">ต่ำขึ้นไป (ทั้งหมด)</option>
+          <option value="medium">กลางขึ้นไป</option>
+          <option value="high">สูงขึ้นไป</option>
+          <option value="critical">วิกฤตเท่านั้น</option>
+        </select>
+        <div class="row" style="margin-top:12px">
+          <button id="toggle" class="p">⏸ หยุดตรวจอัตโนมัติ</button>
+          <button id="scanNow">สแกนตอนนี้</button>
+        </div>
+        <div class="meta" id="next" style="margin-top:8px"></div>
+        <div class="note">โหมดเดโม: การสแกนจะสร้างผลตัวอย่างเพื่อทดสอบหน้าตาและระบบแจ้งเตือน หากมีแจ้งเตือนจริงจากเครื่องมืออื่น ให้เพิ่มในช่อง "เพิ่มแจ้งเตือนเอง" ด้านล่าง</div>
+      </div>
+
+      <div class="card" style="margin-top:14px">
+        <h2>เพิ่มแจ้งเตือนเอง</h2>
+        <label>หัวข้อ</label><input id="mT" placeholder="เช่น พบไฟล์ .env เปิดสาธารณะ">
+        <label>ระดับ</label>
+        <select id="mS"><option value="critical">วิกฤต</option><option value="high">สูง</option><option value="medium" selected>กลาง</option><option value="low">ต่ำ</option></select>
+        <label>รายละเอียด / ข้อความจากเครื่องมือสแกน</label><textarea id="mD"></textarea>
+        <button id="mAdd" class="p" style="margin-top:8px">เพิ่ม</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="stats" id="stats"></div>
+      <div class="card">
+        <div class="row" style="justify-content:space-between">
+          <h2 style="margin:0">รายการแจ้งเตือน</h2>
+          <button id="clear">ล้าง</button>
+        </div>
+        <div id="list"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+(function(){
+var SEV=["low","medium","high","critical"],LBL={critical:"วิกฤต",high:"สูง",medium:"กลาง",low:"ต่ำ"};
+var UNIT={m:60000,h:3600000,d:86400000};
+var CAT=[
+["critical","พบไฟล์ .env เข้าถึงได้จากภายนอก","ไฟล์คอนฟิกอาจมีรหัสผ่านฐานข้อมูลและ API key"],
+["critical","รูปแบบคำสั่ง SQL Injection ในพารามิเตอร์ค้นหา","พบ request ที่น่าสงสัยพุ่งเข้า endpoint /search"],
+["high","ใบรับรอง SSL จะหมดอายุภายใน 14 วัน","หากหมดอายุ ผู้ใช้จะเห็นคำเตือนและเชื่อมต่อไม่ได้"],
+["high","พอร์ตฐานข้อมูล 3306 เปิดสู่อินเทอร์เน็ต","ควรจำกัดให้เข้าถึงได้เฉพาะเครือข่ายภายใน"],
+["high","ปลั๊กอินเวอร์ชันเก่ามีช่องโหว่ที่ทราบแล้ว","พบปลั๊กอินที่ไม่ได้อัปเดตมานานกว่า 12 เดือน"],
+["medium","ไม่มี HTTP Strict-Transport-Security (HSTS)","เบราว์เซอร์ยังอาจถูกบังคับให้ใช้ HTTP ได้"],
+["medium","Cookie เซสชันไม่มีแฟล็ก Secure/HttpOnly","เสี่ยงต่อการถูกขโมยเซสชันผ่าน XSS หรือเครือข่ายไม่ปลอดภัย"],
+["medium","ล็อกอินล้มเหลวติดต่อกันหลายร้อยครั้งจาก IP เดียว","เข้าข่ายการเดารหัสผ่าน (brute force)"],
+["low","ไม่มี Content-Security-Policy","ควรเพิ่มเพื่อลดความเสี่ยงจาก XSS"],
+["low","เซิร์ฟเวอร์เปิดเผยเวอร์ชันซอฟต์แวร์ใน header","ข้อมูลนี้ช่วยให้ผู้โจมตีเลือกช่องโหว่ได้ง่ายขึ้น"]
+];
+var S={sites:[],v:30,u:"m",min:"low",run:true,alerts:[]};
+try{var raw=localStorage.getItem("ts_state");if(raw){var o=JSON.parse(raw);if(o&&typeof o==="object")S=Object.assign(S,o)}}catch(e){}
+function save(){try{localStorage.setItem("ts_state",JSON.stringify(S))}catch(e){}}
+function $(i){return document.getElementById(i)}
+function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+var nextAt=0,toastT;
+function toast(m){var t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(toastT);toastT=setTimeout(function(){t.style.display="none"},4500)}
+function ms(){return Math.max(1,Number(S.v)||1)*UNIT[S.u]}
+function resetNext(){nextAt=Date.now()+ms()}
+function rank(s){return SEV.indexOf(s)}
+
+function renderSites(){var b=$("sites");b.textContent="";S.sites.forEach(function(s,i){var c=el("span","chip",s);var x=el("button",null,"✕");x.setAttribute("aria-label","ลบ");x.onclick=function(){S.sites.splice(i,1);save();renderSites()};c.appendChild(x);b.appendChild(c)});if(!S.sites.length)b.appendChild(el("div","meta","ยังไม่มีเว็บไซต์"))}
+function renderStats(){var b=$("stats");b.textContent="";["critical","high","medium","low"].forEach(function(k){var n=S.alerts.filter(function(a){return a.sev===k}).length;var d=el("div","st");var bb=el("b",k,String(n));d.appendChild(bb);d.appendChild(el("span",null,LBL[k]));b.appendChild(d)})}
+function renderList(){var b=$("list");b.textContent="";if(!S.alerts.length){b.appendChild(el("div","empty","ยังไม่มีแจ้งเตือน กด “สแกนตอนนี้” หรือเพิ่มเอง"));return}
+S.alerts.slice().sort(function(a,b){return rank(b.sev)-rank(a.sev)||b.t-a.t}).forEach(function(a){var d=el("div","al");var t=el("div","t");t.appendChild(el("span","badge "+a.sev,LBL[a.sev]));t.appendChild(el("strong",null,a.title));var x=el("button",null,"✕");x.setAttribute("aria-label","ลบ");x.onclick=function(){S.alerts=S.alerts.filter(function(z){return z.id!==a.id});save();renderAll()};t.appendChild(x);d.appendChild(t);d.appendChild(el("div","meta",(a.site||"-")+" · "+new Date(a.t).toLocaleString("th-TH")+(a.demo?" · เดโม":"")));if(a.detail)d.appendChild(el("div",null,a.detail));b.appendChild(d)})}
+function renderAll(){renderSites();renderStats();renderList()}
+
+function notify(a){if(rank(a.sev)<rank(S.min))return false;toast("["+LBL[a.sev]+"] "+a.title+(a.site?" — "+a.site:""));try{if(window.Notification&&Notification.permission==="granted")new Notification("Tools Security: "+LBL[a.sev],{body:a.title})}catch(e){}return true}
+function push(a){a.id=Date.now()+"-"+Math.random().toString(36).slice(2,7);a.t=Date.now();S.alerts.unshift(a);if(S.alerts.length>200)S.alerts.length=200;notify(a)}
+function scan(){if(!S.sites.length){toast("เพิ่มเว็บไซต์ก่อน");return}
+var n=0;S.sites.forEach(function(site){var k=Math.floor(Math.random()*3);for(var i=0;i<k;i++){var c=CAT[Math.floor(Math.random()*CAT.length)];push({sev:c[0],title:c[1],detail:c[2],site:site,demo:true});n++}});
+if(!n)toast("สแกนเสร็จ ไม่พบประเด็นใหม่");save();renderAll();resetNext()}
+
+function tick(){var n=$("next");if(!S.run){n.textContent="หยุดตรวจอัตโนมัติอยู่";return}
+var left=nextAt-Date.now();if(left<=0){scan();return}
+var s=Math.ceil(left/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60);n.textContent="ตรวจรอบถัดไปใน "+(h>=24?Math.floor(h/24)+" วัน "+(h%24)+" ชม.":(h?h+" ชม. ":"")+m+" นาที "+(s%60)+" วินาที")+" (ขณะเปิดหน้านี้อยู่)"}
+
+$("addSite").onclick=function(){var v=$("siteIn").value.trim().replace(/^https?:\/\//,"").replace(/\/.*$/,"");if(!v)return;if(S.sites.indexOf(v)<0)S.sites.push(v);$("siteIn").value="";save();renderSites()};
+$("siteIn").addEventListener("keydown",function(e){if(e.key==="Enter")$("addSite").click()});
+$("iv").value=S.v;$("iu").value=S.u;$("minSev").value=S.min;
+function applySet(){S.v=Math.max(1,Number($("iv").value)||1);S.u=$("iu").value;S.min=$("minSev").value;save();resetNext()}
+["iv","iu","minSev"].forEach(function(i){$(i).onchange=applySet});
+function setToggle(){$("toggle").textContent=S.run?"⏸ หยุดตรวจอัตโนมัติ":"▶ เริ่มตรวจอัตโนมัติ"}
+$("toggle").onclick=function(){S.run=!S.run;save();setToggle();resetNext();try{if(S.run&&window.Notification&&Notification.permission==="default")Notification.requestPermission()}catch(e){}};
+$("scanNow").onclick=scan;
+$("mAdd").onclick=function(){var t=$("mT").value.trim();if(!t)return;push({sev:$("mS").value,title:t,detail:$("mD").value.trim(),site:S.sites[0]||""});$("mT").value="";$("mD").value="";save();renderAll()};
+$("clear").onclick=function(){S.alerts=[];save();renderAll()};
+
+setToggle();renderAll();resetNext();setInterval(tick,1000);tick();
+})();
+</script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}</script>
+</body>
+</html>
